@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CurrencyAmount } from "@/components/currency-amount";
+import { BookingPanel } from "@/components/booking-panel";
 import { SavingsCalculator } from "@/components/savings-calculator";
 import { SampleNotice } from "@/components/sample-notice";
 import {
@@ -149,7 +150,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="consultation" className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
+      <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8">
         <h2 className="text-2xl font-semibold text-navy">
           Hospital and specialist information
         </h2>
@@ -165,6 +166,7 @@ export default function Home() {
           View directory placeholders
         </Link>
       </section>
+      <BookingPanel />
     </main>
   );
 }

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { CurrencyProvider } from "@/components/currency-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { WhatsAppContact } from "@/components/whatsapp-contact";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SiteHeader />
           {children}
           <SiteFooter />
+          <WhatsAppContact />
         </CurrencyProvider>
       </body>
     </html>

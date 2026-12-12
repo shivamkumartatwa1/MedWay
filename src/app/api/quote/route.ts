@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { Resend } from "resend";
 import { z } from "zod";
 import { sampleProcedures } from "@/data/sample-content";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -195,8 +196,56 @@ export async function POST(request: Request) {
     );
   }
 
+  const resendApiKey = process.env.RESEND_API_KEY;
+  const senderEmail = process.env.RESEND_FROM_EMAIL;
+  if (!resendApiKey || !senderEmail) {
+    return NextResponse.json(
+      {
+        message:
+          "Your request was saved. Email confirmation is not configured yet; a coordinator will follow up using your contact details.",
+      },
+      { status: 201 },
+    );
+  }
+
+  const resend = new Resend(resendApiKey);
+  let emailError: string | null = null;
+  try {
+    const { error } = await resend.emails.send({
+      from: senderEmail,
+      to: parsed.data.email,
+      subject: "We received your MedWay request",
+      text: [
+        "Thank you for contacting MedWay.",
+        "",
+        "We have received your coordination request and will follow up using the contact details you provided.",
+        "MedWay provides non-clinical coordination only. All clinical decisions remain with qualified doctors.",
+        "",
+        "Please do not reply with medical reports or other sensitive health information.",
+      ].join("\n"),
+    });
+    emailError = error?.message ?? null;
+  } catch (error) {
+    emailError =
+      error instanceof Error ? error.message : "Unexpected email provider error.";
+  }
+
+  if (emailError) {
+    console.error("Quote confirmation email delivery failed:", emailError);
+    return NextResponse.json(
+      {
+        message:
+          "Your request was saved, but we could not send the email confirmation. A coordinator will follow up using your contact details.",
+      },
+      { status: 201 },
+    );
+  }
+
   return NextResponse.json(
-    { message: "Your request has been received." },
+    {
+      message:
+        "Your request has been received, and a confirmation email has been sent.",
+    },
     { status: 201 },
   );
 }

@@ -151,9 +151,8 @@ export function QuoteForm() {
       >
         <h2 className="text-2xl font-semibold text-navy">Request received</h2>
         <p className="mt-3 leading-7 text-slate-700">
-          We have received your request. Please check your email for a
-          confirmation. Your report, if uploaded, is stored in private storage
-          for authorized administrator access only.
+          {message} Your report, if uploaded, is stored in private storage for
+          authorized administrator access only.
         </p>
         <p className="mt-3 text-sm text-slate-600">
           A qualified doctor is responsible for all clinical decisions.
