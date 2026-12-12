@@ -1,25 +1,157 @@
 import Link from "next/link";
+import { patientJourney, sampleCoordinationFee, sampleProcedures } from "@/data/sample-content";
+import { SampleNotice } from "@/components/sample-notice";
 
 export default function Home() {
+  const featuredProcedure = sampleProcedures[0];
+
   return (
-    <main className="flex flex-1 items-center bg-slate-50">
-      <section className="mx-auto w-full max-w-7xl px-5 py-20 sm:px-8 sm:py-28">
-        <p className="text-sm font-semibold uppercase tracking-[0.16em] text-teal">
-          You Coordinate. They Treat.
-        </p>
-        <h1 className="mt-5 max-w-3xl text-4xl font-semibold leading-tight tracking-tight text-navy sm:text-6xl">
-          Care abroad, coordinated with clarity.
-        </h1>
-        <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600">
-          Independent support for exploring treatment options and travel
-          logistics in India. Your care plan and every clinical decision stay
-          with qualified doctors.
+    <main className="flex-1">
+      <section className="bg-slate-50">
+        <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-teal">
+              You Coordinate. They Treat.
+            </p>
+            <h1 className="mt-5 max-w-3xl text-4xl font-semibold leading-tight tracking-tight text-navy sm:text-6xl">
+              Care abroad, coordinated with clarity.
+            </h1>
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600">
+              Independent, non-clinical support for comparing treatment
+              options and planning travel in India. Your treatment decisions
+              stay with qualified doctors.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link
+                href="/quote"
+                className="inline-flex min-h-12 items-center justify-center rounded-lg bg-teal px-6 font-semibold text-white transition-colors hover:bg-teal-dark"
+              >
+                Get a free treatment quote
+              </Link>
+              <a
+                href="#consultation"
+                className="inline-flex min-h-12 items-center justify-center rounded-lg border border-slate-300 bg-white px-6 font-semibold text-navy transition-colors hover:border-teal hover:text-teal"
+              >
+                Book a free video consult
+              </a>
+            </div>
+            <p className="mt-4 text-sm text-slate-500">
+              No medical advice. No treatment guarantees.
+            </p>
+          </div>
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+            <p className="text-sm font-semibold text-teal">
+              Cost comparison preview
+            </p>
+            <h2 className="mt-2 text-2xl font-semibold text-navy">
+              {featuredProcedure.name}
+            </h2>
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <div className="rounded-2xl bg-slate-50 p-4">
+                <p className="text-sm text-slate-600">US estimate</p>
+                <p className="mt-2 text-xl font-semibold text-navy">
+                  ${featuredProcedure.sampleCosts.US.home.toLocaleString()}
+                </p>
+              </div>
+              <div className="rounded-2xl bg-teal/10 p-4">
+                <p className="text-sm text-slate-600">India + travel/stay</p>
+                <p className="mt-2 text-xl font-semibold text-navy">
+                  $
+                  {(
+                    featuredProcedure.sampleCosts.US.indiaSurgery +
+                    featuredProcedure.sampleCosts.US.travelAndStay
+                  ).toLocaleString()}
+                </p>
+              </div>
+            </div>
+            <p className="mt-4 text-xs leading-5 text-slate-500">
+              SAMPLE estimates only. Actual costs depend on the patient, care
+              plan, provider, travel and stay.
+            </p>
+            <Link
+              href="/treatments"
+              className="mt-5 inline-flex font-semibold text-teal hover:text-teal-dark"
+            >
+              Explore SAMPLE estimates <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
+        <SampleNotice />
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
+        <div className="grid gap-6 md:grid-cols-[0.8fr_1.2fr] md:items-start">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-teal">
+              A clearer path
+            </p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-navy">
+              Four steps, with a coordinator by your side.
+            </h2>
+          </div>
+          <ol className="grid gap-4 sm:grid-cols-2">
+            {patientJourney.map((step) => (
+              <li
+                key={step.number}
+                className="rounded-2xl border border-slate-200 p-5"
+              >
+                <span className="text-sm font-semibold text-teal">
+                  {step.number}
+                </span>
+                <h3 className="mt-2 text-lg font-semibold text-navy">
+                  {step.title}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">
+                  {step.description}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="bg-navy text-white">
+        <div className="mx-auto grid max-w-7xl gap-6 px-5 py-14 sm:px-8 md:grid-cols-[1fr_auto] md:items-center">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-teal-300">
+              Transparent coordination
+            </p>
+            <h2 className="mt-3 text-3xl font-semibold">
+              Know the coordination fee before you proceed.
+            </h2>
+            <p className="mt-3 max-w-2xl text-slate-300">
+              We explain any coordination fee separately from provider and
+              travel costs. The final owner-approved fee schedule is not
+              available yet.
+            </p>
+            <p className="mt-2 text-sm text-teal-200">{sampleCoordinationFee}</p>
+          </div>
+          <Link
+            href="/about#fees"
+            className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/30 px-5 font-semibold hover:bg-white/10"
+          >
+            Fee philosophy
+          </Link>
+        </div>
+      </section>
+
+      <section id="consultation" className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
+        <h2 className="text-2xl font-semibold text-navy">
+          Hospital and specialist information
+        </h2>
+        <p className="mt-3 max-w-3xl leading-7 text-slate-600">
+          Profiles and JCI/NABH accreditation details will be published only
+          after verification. No patient testimonials are presented until
+          supplied and authorized.
         </p>
         <Link
-          href="/quote"
-          className="mt-8 inline-flex min-h-12 items-center justify-center rounded-lg bg-teal px-6 font-semibold text-white transition-colors hover:bg-teal-dark"
+          href="/hospitals"
+          className="mt-4 inline-flex font-semibold text-teal hover:text-teal-dark"
         >
-          Get a free treatment quote
+          View directory placeholders
         </Link>
       </section>
     </main>
