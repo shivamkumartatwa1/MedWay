@@ -3,7 +3,8 @@ create table if not exists public.leads (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   treatment text not null,
-  home_country text not null check (home_country in ('US', 'UK')),
+  home_country text not null
+    check (char_length(btrim(home_country)) between 2 and 80),
   patient_age smallint not null check (patient_age between 18 and 120),
   preferred_timeline text not null,
   email text not null,

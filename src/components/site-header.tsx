@@ -36,7 +36,7 @@ export function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
-              className="transition-colors hover:text-teal"
+              className="inline-flex min-h-11 items-center transition-colors hover:text-teal"
             >
               {item.label}
             </Link>

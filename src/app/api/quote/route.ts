@@ -17,7 +17,7 @@ const quoteSchema = z.object({
     (value) => sampleProcedures.some((procedure) => procedure.id === value),
     "Choose a listed treatment.",
   ),
-  homeCountry: z.enum(["US", "UK"]),
+  homeCountry: z.string().trim().min(2).max(80),
   patientAge: z.coerce.number().int().min(18).max(120),
   preferredTimeline: z.enum([
     "As soon as practical",

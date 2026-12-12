@@ -1,6 +1,13 @@
 import { PageIntro } from "@/components/page-intro";
 import { sampleCoordinationFee } from "@/data/sample-content";
 
+export const metadata = {
+  title: "About and legal information",
+  description:
+    "Learn about MedWay's non-clinical coordination role, privacy summary, terms, and disclaimer.",
+  alternates: { canonical: "/about" },
+};
+
 export default function AboutPage() {
   return (
     <main className="flex-1 bg-slate-50">

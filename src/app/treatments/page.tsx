@@ -2,11 +2,20 @@ import Link from "next/link";
 import { CurrencyAmount } from "@/components/currency-amount";
 import { PageIntro } from "@/components/page-intro";
 import { SampleNotice } from "@/components/sample-notice";
+import { MedicalWebPageSchema } from "@/components/medical-webpage-schema";
 import { sampleProcedures } from "@/data/sample-content";
+
+export const metadata = {
+  title: "Treatments and SAMPLE cost comparisons",
+  description:
+    "Review SAMPLE treatment cost comparisons for planning only. Clinical decisions remain with qualified doctors.",
+  alternates: { canonical: "/treatments" },
+};
 
 export default function TreatmentsPage() {
   return (
     <main className="flex-1 bg-slate-50">
+      <MedicalWebPageSchema />
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20">
         <PageIntro
           eyebrow="Treatments and cost comparison"

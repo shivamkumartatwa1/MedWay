@@ -4,23 +4,40 @@ import { useMemo, useState } from "react";
 import { sampleHospitalProfiles } from "@/data/sample-content";
 
 export function HospitalDirectory() {
+  const [city, setCity] = useState("Any city");
   const [specialty, setSpecialty] = useState("All specialties");
   const [accreditation, setAccreditation] = useState("Any status");
   const profiles = useMemo(
     () =>
       sampleHospitalProfiles.filter(
         (profile) =>
+          (city === "Any city" || profile.city === city) &&
           (specialty === "All specialties" ||
             profile.specialty === specialty) &&
           (accreditation === "Any status" ||
             profile.accreditation === accreditation),
       ),
-    [specialty, accreditation],
+    [city, specialty, accreditation],
   );
 
   return (
     <div>
-      <div className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2">
+      <div className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2 lg:grid-cols-3">
+        <label className="grid gap-2 text-sm font-medium text-navy">
+          City
+          <select
+            value={city}
+            onChange={(event) => setCity(event.target.value)}
+            className="min-h-12 rounded-lg border border-slate-300 bg-white px-3"
+          >
+            <option>Any city</option>
+            {Array.from(
+              new Set(sampleHospitalProfiles.map((profile) => profile.city)),
+            ).map((profileCity) => (
+              <option key={profileCity}>{profileCity}</option>
+            ))}
+          </select>
+        </label>
         <label className="grid gap-2 text-sm font-medium text-navy">
           Specialty
           <select

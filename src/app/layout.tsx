@@ -17,12 +17,29 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  ),
   title: {
     default: "MedWay | You Coordinate. They Treat.",
     template: "%s | MedWay",
   },
   description:
     "Non-clinical coordination for people exploring treatment options in India. Clinical decisions remain with qualified doctors.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: "MedWay",
+    title: "MedWay | You Coordinate. They Treat.",
+    description:
+      "Non-clinical coordination for people exploring treatment options in India.",
+  },
+  twitter: {
+    card: "summary",
+    title: "MedWay | You Coordinate. They Treat.",
+    description:
+      "Non-clinical coordination for people exploring treatment options in India.",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

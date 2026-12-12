@@ -5,6 +5,13 @@ import {
   patientJourney,
 } from "@/data/sample-content";
 
+export const metadata = {
+  title: "How non-clinical coordination works",
+  description:
+    "Learn about the non-clinical travel and coordination support MedWay can help arrange.",
+  alternates: { canonical: "/how-it-works" },
+};
+
 export default function HowItWorksPage() {
   return (
     <main className="flex-1">

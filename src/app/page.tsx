@@ -9,11 +9,47 @@ import {
   sampleProcedures,
 } from "@/data/sample-content";
 
+const faqs = [
+  {
+    question: "Does MedWay provide medical advice or treatment?",
+    answer:
+      "No. MedWay provides non-clinical coordination only. Qualified doctors make all clinical assessments and treatment decisions.",
+  },
+  {
+    question: "Are the cost comparisons final quotes?",
+    answer:
+      "No. All cost comparisons are SAMPLE planning examples. Ask providers and travel suppliers for current written quotes.",
+  },
+  {
+    question: "What happens to an uploaded report?",
+    answer:
+      "If you choose to upload a report and consent, it is stored in private storage and is available only to authorized administrators through temporary access links.",
+  },
+];
+
 export default function Home() {
   const featuredProcedure = sampleProcedures[0];
+  const faqStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: item.answer,
+      },
+    })),
+  };
 
   return (
     <main className="flex-1">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqStructuredData).replace(/</g, "\\u003c"),
+        }}
+      />
       <section className="bg-slate-50">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
           <div>
@@ -167,6 +203,38 @@ export default function Home() {
         </Link>
       </section>
       <BookingPanel />
+
+      <section className="bg-slate-50">
+        <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-teal">
+            Common questions
+          </p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-tight text-navy">
+            Clear answers before you begin.
+          </h2>
+          <div className="mt-6 grid gap-3">
+            {faqs.map((item) => (
+              <details
+                key={item.question}
+                className="group rounded-xl border border-slate-200 bg-white p-5"
+              >
+                <summary className="cursor-pointer list-none pr-6 font-semibold text-navy marker:hidden">
+                  {item.question}
+                  <span
+                    aria-hidden="true"
+                    className="float-right text-teal-dark transition-transform group-open:rotate-45"
+                  >
+                    +
+                  </span>
+                </summary>
+                <p className="mt-3 max-w-3xl leading-7 text-slate-600">
+                  {item.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

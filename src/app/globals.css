@@ -7,6 +7,7 @@
   --navy: #0f172a;
   --teal: #0d9488;
   --teal-dark: #0f766e;
+  --teal-accessible: #0f766e;
   --slate: #f8fafc;
   --muted: #475569;
   --border: #e2e8f0;
@@ -16,7 +17,8 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-navy: var(--navy);
-  --color-teal: var(--teal);
+  --color-teal: var(--teal-accessible);
+  --color-teal-brand: var(--teal);
   --color-slate: var(--slate);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -58,7 +60,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid #14b8a6;
+  outline: 3px solid var(--teal-dark);
   outline-offset: 3px;
 }
 

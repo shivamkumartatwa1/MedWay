@@ -16,7 +16,7 @@ export type AdminLead = {
   id: string;
   createdAt: string;
   treatment: string;
-  homeCountry: "US" | "UK";
+  homeCountry: string;
   patientAge: number;
   preferredTimeline: string;
   email: string;

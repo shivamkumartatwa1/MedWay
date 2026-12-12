@@ -1,36 +1,207 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MedWay Phase 1 MVP
 
-## Getting Started
+MedWay is a non-clinical coordination website for people exploring treatment
+and travel options in India. It does not provide medical advice, diagnose,
+treat, own hospitals, or make provider recommendations. All clinical decisions
+remain with qualified doctors.
 
-First, run the development server:
+## Phase 1 pages
+
+- `/` — home, SAMPLE cost calculator, patient journey, fee transparency,
+  booking and FAQ
+- `/treatments` — SAMPLE treatment cost comparisons
+- `/hospitals` — filterable SAMPLE provider placeholders; no real providers or
+  accreditation claims are included
+- `/how-it-works` — non-clinical coordination services
+- `/quote` — four-step quote request and optional private report upload,
+  supporting US, UK and other home countries
+- `/about` — mission, fee philosophy, privacy summary, terms and disclaimer
+- `/admin/login` and `/admin` — restricted admin sign-in and lead dashboard
+
+All illustrative data, including sample estimates, exchange rates, placeholder
+profiles and the pending fee schedule, is centralized in
+[`src/data/sample-content.ts`](./src/data/sample-content.ts). Replace it only
+with owner-verified data. Do not publish SAMPLE content as real provider,
+accreditation, testimonial, price or fee claims.
+
+## Local development
+
+Requirements: Node.js 20.9 or later and npm.
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>. Public pages can be previewed without third-party
+credentials. Quote submission, admin access, online booking, WhatsApp and email
+delivery require the corresponding environment values and accounts below.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Useful checks:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm run build
+npm run start
+```
 
-## Learn More
+## Environment variables
 
-To learn more about Next.js, take a look at the following resources:
+Copy `.env.example` to `.env.local` for local work. `.env.local` is ignored by
+Git. Never commit keys or paste them into source files.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Canonical production origin, e.g. your HTTPS domain |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon/publishable key; safe for browser use with RLS |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only Supabase service-role secret; never expose to a browser |
+| `ADMIN_EMAILS` | Comma-separated allowlist of administrator email addresses |
+| `RESEND_API_KEY` | Server-only Resend API key |
+| `RESEND_FROM_EMAIL` | Verified sender address for quote confirmation emails |
+| `CALCOM_BOOKING_URL` | HTTPS Cal.com event link; enables the embedded booking calendar |
+| `WHATSAPP_PHONE_NUMBER` | International WhatsApp number; digits with country code |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+If booking or WhatsApp is not configured, its control is not presented as a
+working contact method. If Resend is not configured or delivery fails, the
+quote request is still saved and the confirmation screen says so explicitly.
 
-## Deploy on Vercel
+## Supabase setup and security
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Create a Supabase account under the owner's email and create a project in
+   the intended production region.
+2. In **Project Settings → API**, copy the project URL and anon/publishable key
+   into `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Copy
+   the service-role key into `SUPABASE_SERVICE_ROLE_KEY` as a server-only
+   secret. Never use the service-role key in client code or a `NEXT_PUBLIC_*`
+   variable.
+3. In the Supabase **SQL Editor**, run
+   [`supabase/migrations/20261212000000_create_leads_and_private_reports.sql`](./supabase/migrations/20261212000000_create_leads_and_private_reports.sql).
+   It creates the `leads` table, enables RLS, restricts reads and updates to
+   admin-role users, and creates the private `medical-reports` bucket with a
+   4 MB limit and PDF/JPG/PNG MIME allowlist.
+4. In **Authentication → Providers**, enable email/password sign-in. Disable
+   public sign-ups; administrators should be created/invited by the owner.
+   Verify each admin email and use a strong unique password. Require MFA for
+   admin accounts in the project settings where available.
+5. Assign the `admin` value in the user's **app metadata** using the Supabase
+   SQL Editor (replace the address with the verified admin email):
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   ```sql
+   update auth.users
+   set raw_app_meta_data =
+     coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+   where email = 'admin@example.com';
+   ```
+
+   Add the same address to `ADMIN_EMAILS`. Admin access requires both the
+   server allowlist and the server-controlled `app_metadata.role = 'admin'`.
+   Do not put this role in user-editable metadata.
+6. Configure the Supabase Auth site URL and redirect URLs for localhost and the
+   production domain. Keep public lead creation behind the server endpoint;
+   the database has no anon insert/read policy. The server validates fields,
+   consent, file type and file signatures before using its service role.
+7. Test a lead and report upload in a non-production project first. Confirm
+   anon users cannot read leads or storage objects and that a non-admin cannot
+   sign into the dashboard.
+
+Reports are stored under randomized lead-specific paths in a private bucket.
+Supabase-managed encryption at rest and HTTPS transport protect the stored
+objects. Only the server-side admin report endpoint can mint download links,
+and those links expire after 60 seconds. The browser never receives a
+service-role key. The upload accepts PDF, JPEG and PNG files up to 4 MB. A
+report is optional; the consent checkbox is required for every quote request.
+
+**Before launch:** the report retention/deletion period has not been supplied.
+Set an owner-approved retention policy and implement a scheduled deletion
+process before collecting real medical reports. Also configure abuse
+prevention/rate limiting and monitor failed submissions in the hosting layer.
+
+## Third-party account setup
+
+### Resend email
+
+1. Create a Resend account under the owner's email.
+2. Add and verify the sending domain in Resend DNS settings. Configure the
+   required SPF/DKIM records with the domain host.
+3. Create an API key restricted to the required sending scope. Store it as
+   `RESEND_API_KEY` in local/deployment secrets.
+4. Set `RESEND_FROM_EMAIL` to a verified sender (for example, an address on
+   that domain). Do not use an unverified sender in production.
+5. Submit a test quote and verify delivery. The confirmation email contains no
+   report attachment or treatment details.
+
+### Cal.com booking
+
+1. Create a Cal.com account owned by the business and verify its email.
+2. Create an event named for a non-clinical coordination consultation. Set its
+   duration, availability, video-call method and host.
+3. Confirm the event uses the invitee's local time zone and test the public
+   booking link.
+4. Set that HTTPS event link as `CALCOM_BOOKING_URL`. The home page embeds the
+   calendar and also provides a link to open it separately.
+
+### WhatsApp click-to-chat
+
+1. Register a business-controlled WhatsApp Business number and complete the
+   account profile.
+2. Add the number including its country calling code to
+   `WHATSAPP_PHONE_NUMBER` (digits only or a formatted international number).
+3. Test the floating chat link on desktop and mobile. Its prefilled text does
+   not include patient details or medical information.
+
+## Vercel deployment
+
+1. Create a Vercel account under the owner's email and import the owned GitHub
+   repository.
+2. Add the environment variables from `.env.example` in Vercel **Project
+   Settings → Environment Variables**. Use production secrets for production,
+   and separate test credentials for Preview. Keep `SUPABASE_SERVICE_ROLE_KEY`
+   server-only.
+3. Set `NEXT_PUBLIC_SITE_URL` to the final HTTPS domain. Add the production
+   origin and preview origins to Supabase Auth redirect settings.
+4. Apply the migration to the production Supabase project and verify its RLS,
+   private bucket and storage policies before accepting leads.
+5. Deploy, then smoke-test all six public pages, the currency selector,
+   calculator, quote submission, private report access, admin status updates,
+   Cal.com booking, WhatsApp and email. Test admin denial and non-admin denial.
+6. Connect the owner-controlled domain in Vercel, verify HTTPS, and submit the
+   sitemap at `/sitemap.xml` to search engines.
+
+## Done / pending checklist
+
+### Done in this repository
+
+- [x] Next.js, TypeScript, Tailwind design foundation and shared navigation
+- [x] Six blueprint pages with responsive layouts and non-clinical disclaimer
+- [x] Persistent USD/GBP/EUR/INR selection and SAMPLE currency conversion
+- [x] SAMPLE calculator, clearly excluding the unapproved coordination fee
+- [x] Four-step quote request with required consent and optional report upload
+- [x] Supabase schema, RLS policies and private storage bucket migration
+- [x] Admin authentication, allowlist, status dashboard and 60-second report
+      links
+- [x] Resend confirmation, Cal.com embed and WhatsApp click-to-chat integration
+      points
+- [x] Metadata, canonical URLs, robots/sitemap, FAQ and MedicalWebPage
+      structured data
+- [x] `npm run lint` and `npm run build` pass without third-party credentials
+
+### Pending owner input / launch work
+
+- [ ] Create accounts, apply the database migration and configure environment
+      secrets in local and Vercel environments
+- [ ] Add owner-verified hospitals, specialists, accreditation evidence,
+      testimonials, current prices and the actual flat coordination fee; remove
+      SAMPLE markers only after verification and legal approval
+- [ ] Set the medical-report retention/deletion period and implement deletion
+- [ ] Set up Resend sender-domain verification, Cal.com event and WhatsApp
+      Business number
+- [ ] Review privacy notice, terms, disclaimers, consent language and
+      jurisdictional requirements with qualified counsel
+- [ ] Configure production domain, production Supabase Auth URLs, rate limiting
+      and monitoring; run end-to-end checks with test accounts
+- [ ] Deploy to Vercel and verify the live site and all integrations
+
+Phase 2 items (patient portal, payments and multilingual support) are
+intentionally out of scope.

@@ -41,7 +41,9 @@ export async function GET(
 
   const { data, error } = await supabase.storage
     .from(reportBucket)
-    .createSignedUrl(lead.report_path, signedUrlLifetimeSeconds);
+    .createSignedUrl(lead.report_path, signedUrlLifetimeSeconds, {
+      download: true,
+    });
 
   if (error) {
     console.error("Admin report link creation failed:", error.message);

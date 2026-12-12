@@ -2,6 +2,13 @@ import { HospitalDirectory } from "@/components/hospital-directory";
 import { PageIntro } from "@/components/page-intro";
 import { SampleNotice } from "@/components/sample-notice";
 
+export const metadata = {
+  title: "Hospitals and specialists",
+  description:
+    "Explore SAMPLE provider profile placeholders. Hospital and JCI/NABH claims are published only after verification.",
+  alternates: { canonical: "/hospitals" },
+};
+
 export default function HospitalsPage() {
   return (
     <main className="flex-1 bg-slate-50">

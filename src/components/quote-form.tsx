@@ -16,7 +16,8 @@ const allowedReportTypes = ["application/pdf", "image/jpeg", "image/png"];
 
 type QuoteDetails = {
   treatment: string;
-  homeCountry: "US" | "UK";
+  homeCountry: "US" | "UK" | "Other";
+  otherHomeCountry: string;
   patientAge: string;
   preferredTimeline: string;
   email: string;
@@ -29,6 +30,7 @@ export function QuoteForm() {
   const [details, setDetails] = useState<QuoteDetails>({
     treatment: "",
     homeCountry: "US",
+    otherHomeCountry: "",
     patientAge: "",
     preferredTimeline: "",
     email: "",
@@ -37,6 +39,7 @@ export function QuoteForm() {
   });
   const [report, setReport] = useState<File | null>(null);
   const [consent, setConsent] = useState(false);
+  const [website, setWebsite] = useState("");
   const [message, setMessage] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -90,14 +93,19 @@ export function QuoteForm() {
 
     const body = new FormData();
     body.set("treatment", details.treatment);
-    body.set("homeCountry", details.homeCountry);
+    body.set(
+      "homeCountry",
+      details.homeCountry === "Other"
+        ? details.otherHomeCountry.trim()
+        : details.homeCountry,
+    );
     body.set("patientAge", details.patientAge);
     body.set("preferredTimeline", details.preferredTimeline);
     body.set("email", details.email);
     body.set("whatsapp", details.whatsapp);
     body.set("timezone", details.timezone);
     body.set("consent", String(consent));
-    body.set("website", "");
+    body.set("website", website);
     if (report) {
       body.set("report", report);
     }
@@ -191,6 +199,22 @@ export function QuoteForm() {
         })}
       </ol>
 
+      <label
+        htmlFor="website"
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-[10000px] h-px w-px overflow-hidden"
+      >
+        Leave this field blank
+        <input
+          id="website"
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          value={website}
+          onChange={(event) => setWebsite(event.target.value)}
+        />
+      </label>
+
       <div className="mt-8 min-h-64">
         {step === 1 && (
           <section aria-labelledby="quote-step-1">
@@ -224,15 +248,32 @@ export function QuoteForm() {
                   onChange={(event) =>
                     updateDetails(
                       "homeCountry",
-                      event.target.value as QuoteDetails["homeCountry"],
+                      event.target.value,
                     )
                   }
                   className="min-h-12 rounded-lg border border-slate-300 bg-white px-3"
                 >
                   <option value="US">United States</option>
                   <option value="UK">United Kingdom</option>
+                  <option value="Other">Other country</option>
                 </select>
               </label>
+              {details.homeCountry === "Other" && (
+                <label className="grid gap-2 text-sm font-medium text-navy sm:col-span-2">
+                  Country
+                  <input
+                    type="text"
+                    required
+                    minLength={2}
+                    maxLength={80}
+                    value={details.otherHomeCountry}
+                    onChange={(event) =>
+                      updateDetails("otherHomeCountry", event.target.value)
+                    }
+                    className="min-h-12 rounded-lg border border-slate-300 px-3"
+                  />
+                </label>
+              )}
             </div>
           </section>
         )}

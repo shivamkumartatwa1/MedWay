@@ -14,7 +14,7 @@ export type Database = {
           created_at: string;
           updated_at: string;
           treatment: string;
-          home_country: "US" | "UK";
+          home_country: string;
           patient_age: number;
           preferred_timeline: string;
           email: string;
@@ -29,7 +29,7 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
           treatment: string;
-          home_country: "US" | "UK";
+          home_country: string;
           patient_age: number;
           preferred_timeline: string;
           email: string;
@@ -43,7 +43,7 @@ export type Database = {
           id?: string;
           updated_at?: string;
           treatment?: string;
-          home_country?: "US" | "UK";
+          home_country?: string;
           patient_age?: number;
           preferred_timeline?: string;
           email?: string;
