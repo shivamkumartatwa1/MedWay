@@ -1,6 +1,12 @@
 import Link from "next/link";
-import { patientJourney, sampleCoordinationFee, sampleProcedures } from "@/data/sample-content";
+import { CurrencyAmount } from "@/components/currency-amount";
+import { SavingsCalculator } from "@/components/savings-calculator";
 import { SampleNotice } from "@/components/sample-notice";
+import {
+  patientJourney,
+  sampleCoordinationFee,
+  sampleProcedures,
+} from "@/data/sample-content";
 
 export default function Home() {
   const featuredProcedure = sampleProcedures[0];
@@ -49,19 +55,20 @@ export default function Home() {
             <div className="mt-6 grid grid-cols-2 gap-3">
               <div className="rounded-2xl bg-slate-50 p-4">
                 <p className="text-sm text-slate-600">US estimate</p>
-                <p className="mt-2 text-xl font-semibold text-navy">
-                  ${featuredProcedure.sampleCosts.US.home.toLocaleString()}
-                </p>
+                <CurrencyAmount
+                  amount={featuredProcedure.sampleCosts.US.home}
+                  className="mt-2 block text-xl font-semibold text-navy"
+                />
               </div>
               <div className="rounded-2xl bg-teal/10 p-4">
                 <p className="text-sm text-slate-600">India + travel/stay</p>
-                <p className="mt-2 text-xl font-semibold text-navy">
-                  $
-                  {(
+                <CurrencyAmount
+                  amount={
                     featuredProcedure.sampleCosts.US.indiaSurgery +
                     featuredProcedure.sampleCosts.US.travelAndStay
-                  ).toLocaleString()}
-                </p>
+                  }
+                  className="mt-2 block text-xl font-semibold text-navy"
+                />
               </div>
             </div>
             <p className="mt-4 text-xs leading-5 text-slate-500">
@@ -80,6 +87,10 @@ export default function Home() {
 
       <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
         <SampleNotice />
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 pb-12 sm:px-8">
+        <SavingsCalculator />
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8">

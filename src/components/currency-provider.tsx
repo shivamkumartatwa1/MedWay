@@ -6,9 +6,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-
-export const currencies = ["USD", "GBP", "EUR", "INR"] as const;
-export type Currency = (typeof currencies)[number];
+import { currencies, type Currency } from "@/data/sample-content";
 
 type CurrencyContextValue = {
   currency: Currency;

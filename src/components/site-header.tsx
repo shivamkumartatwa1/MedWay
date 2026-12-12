@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { currencies, useCurrency } from "@/components/currency-provider";
+import { useCurrency } from "@/components/currency-provider";
+import { currencies } from "@/data/sample-content";
 
 const navigation = [
   { href: "/treatments", label: "Treatments" },

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CurrencyAmount } from "@/components/currency-amount";
 import { PageIntro } from "@/components/page-intro";
 import { SampleNotice } from "@/components/sample-notice";
 import { sampleProcedures } from "@/data/sample-content";
@@ -32,13 +33,16 @@ export default function TreatmentsPage() {
                   <div>
                     <dt className="text-slate-500">US home estimate</dt>
                     <dd className="mt-1 font-semibold text-navy">
-                      ${procedure.sampleCosts.US.home.toLocaleString()}
+                      <CurrencyAmount amount={procedure.sampleCosts.US.home} />
                     </dd>
                   </div>
                   <div>
                     <dt className="text-slate-500">UK home estimate</dt>
                     <dd className="mt-1 font-semibold text-navy">
-                      £{Math.round(procedure.sampleCosts.UK.home * 0.79).toLocaleString()}
+                      <CurrencyAmount
+                        amount={procedure.sampleCosts.UK.home}
+                        fromCurrency="GBP"
+                      />
                     </dd>
                   </div>
                 </div>
@@ -47,11 +51,12 @@ export default function TreatmentsPage() {
                     India surgery + travel/stay
                   </dt>
                   <dd className="mt-1 font-semibold text-navy">
-                    $
-                    {(
-                      procedure.sampleCosts.US.indiaSurgery +
-                      procedure.sampleCosts.US.travelAndStay
-                    ).toLocaleString()}
+                    <CurrencyAmount
+                      amount={
+                        procedure.sampleCosts.US.indiaSurgery +
+                        procedure.sampleCosts.US.travelAndStay
+                      }
+                    />
                   </dd>
                 </div>
                 <div>

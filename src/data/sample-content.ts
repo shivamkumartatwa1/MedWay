@@ -1,12 +1,15 @@
 export const SAMPLE_NOTICE =
   "SAMPLE — illustrative planning data only; replace with owner-verified information before launch.";
 
-export const sampleExchangeRates = {
+export const currencies = ["USD", "GBP", "EUR", "INR"] as const;
+export type Currency = (typeof currencies)[number];
+
+export const sampleExchangeRates: Record<Currency, number> = {
   USD: 1,
   GBP: 0.79,
   EUR: 0.92,
   INR: 83,
-} as const;
+};
 
 export const sampleProcedures = [
   {
