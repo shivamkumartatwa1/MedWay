@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PageIntro } from "@/components/page-intro";
+import { QuoteForm } from "@/components/quote-form";
 
 export default function QuotePage() {
   return (
@@ -10,18 +11,16 @@ export default function QuotePage() {
           title="Tell us what you're exploring."
           description="The four-step request form will ask for treatment and country, preferred timing, optional report upload, and contact preferences."
         />
-        <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-6">
-          <p className="leading-7 text-slate-600">
-            No clinical decisions are made through this form. A qualified
-            doctor is responsible for medical assessment and advice.
-          </p>
-          <Link
-            href="/"
-            className="mt-5 inline-flex min-h-12 items-center justify-center rounded-lg bg-teal px-6 font-semibold text-white hover:bg-teal-dark"
-          >
-            Return home
-          </Link>
+        <div className="mt-8">
+          <QuoteForm />
         </div>
+        <p className="mt-5 text-sm leading-6 text-slate-600">
+          No clinical decisions are made through this form. A qualified doctor
+          is responsible for medical assessment and advice.{" "}
+          <Link href="/about#privacy" className="font-semibold text-teal underline">
+            Privacy details
+          </Link>
+        </p>
       </div>
     </main>
   );
