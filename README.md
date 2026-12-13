@@ -58,13 +58,13 @@ Git. Never commit keys or paste them into source files.
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon/publishable key; safe for browser use with RLS |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only Supabase service-role secret; never expose to a browser |
 | `ADMIN_EMAILS` | Comma-separated allowlist of administrator email addresses |
-| `RESEND_API_KEY` | Server-only Resend API key |
-| `RESEND_FROM_EMAIL` | Verified sender address for quote confirmation emails |
+| `BREVO_API_KEY` | Server-only Brevo API key for transactional email |
+| `BREVO_SENDER_EMAIL` | Verified sender address for transactional email; sender name is MedWay |
 | `CALCOM_BOOKING_URL` | HTTPS Cal.com event link; enables the embedded booking calendar |
 | `WHATSAPP_PHONE_NUMBER` | International WhatsApp number; digits with country code |
 
 If booking or WhatsApp is not configured, its control is not presented as a
-working contact method. If Resend is not configured or delivery fails, the
+working contact method. If Brevo is not configured or delivery fails, the
 quote request is still saved and the confirmation screen says so explicitly.
 
 ## Supabase setup and security
@@ -120,17 +120,18 @@ prevention/rate limiting and monitor failed submissions in the hosting layer.
 
 ## Third-party account setup
 
-### Resend email
+### Brevo transactional email
 
-1. Create a Resend account under the owner's email.
-2. Add and verify the sending domain in Resend DNS settings. Configure the
+1. Create a Brevo account under the owner's email.
+2. Add and verify the sending domain in Brevo DNS settings. Configure the
    required SPF/DKIM records with the domain host.
-3. Create an API key restricted to the required sending scope. Store it as
-   `RESEND_API_KEY` in local/deployment secrets.
-4. Set `RESEND_FROM_EMAIL` to a verified sender (for example, an address on
-   that domain). Do not use an unverified sender in production.
-5. Submit a test quote and verify delivery. The confirmation email contains no
-   report attachment or treatment details.
+3. Create an API key for transactional email and store it as `BREVO_API_KEY`
+   in local/deployment secrets.
+4. Set `BREVO_SENDER_EMAIL` to a verified sender address on that domain and
+   `ADMIN_EMAILS` to the comma-separated lead-alert recipients. The sender name
+   is set to MedWay. Do not use an unverified sender in production.
+5. Submit a test quote and verify the patient confirmation and admin alert.
+   Neither email contains a report attachment or treatment details.
 
 ### Cal.com booking
 
@@ -181,7 +182,7 @@ prevention/rate limiting and monitor failed submissions in the hosting layer.
 - [x] Supabase schema, RLS policies and private storage bucket migration
 - [x] Admin authentication, allowlist, status dashboard and 60-second report
       links
-- [x] Resend confirmation, Cal.com embed and WhatsApp click-to-chat integration
+- [x] Brevo transactional emails, Cal.com embed and WhatsApp click-to-chat integration
       points
 - [x] Metadata, canonical URLs, robots/sitemap, FAQ and MedicalWebPage
       structured data
@@ -195,7 +196,7 @@ prevention/rate limiting and monitor failed submissions in the hosting layer.
       testimonials, current prices and the actual flat coordination fee; remove
       SAMPLE markers only after verification and legal approval
 - [ ] Set the medical-report retention/deletion period and implement deletion
-- [ ] Set up Resend sender-domain verification, Cal.com event and WhatsApp
+- [ ] Set up Brevo sender-domain verification, Cal.com event and WhatsApp
       Business number
 - [ ] Review privacy notice, terms, disclaimers, consent language and
       jurisdictional requirements with qualified counsel

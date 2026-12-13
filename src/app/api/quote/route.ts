@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { Resend } from "resend";
 import { z } from "zod";
 import { sampleProcedures } from "@/data/sample-content";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -44,6 +43,45 @@ function isTimeZone(value: string) {
     return true;
   } catch {
     return false;
+  }
+}
+
+async function sendBrevoEmail({
+  apiKey,
+  senderEmail,
+  to,
+  subject,
+  text,
+}: {
+  apiKey: string;
+  senderEmail: string;
+  to: string;
+  subject: string;
+  text: string;
+}): Promise<string | null> {
+  try {
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "api-key": apiKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        sender: { name: "MedWay", email: senderEmail },
+        to: [{ email: to }],
+        subject,
+        textContent: text,
+      }),
+    });
+
+    if (!response.ok) {
+      const errorMessage = await response.text();
+      return errorMessage || `Brevo API request failed with status ${response.status}.`;
+    }
+
+    return null;
+  } catch (error) {
+    return error instanceof Error ? error.message : "Unexpected email provider error.";
   }
 }
 
@@ -196,9 +234,9 @@ export async function POST(request: Request) {
     );
   }
 
-  const resendApiKey = process.env.RESEND_API_KEY;
-  const senderEmail = process.env.RESEND_FROM_EMAIL;
-  if (!resendApiKey || !senderEmail) {
+  const brevoApiKey = process.env.BREVO_API_KEY;
+  const senderEmail = process.env.BREVO_SENDER_EMAIL;
+  if (!brevoApiKey || !senderEmail) {
     return NextResponse.json(
       {
         message:
@@ -208,11 +246,25 @@ export async function POST(request: Request) {
     );
   }
 
-  const resend = new Resend(resendApiKey);
-  let emailError: string | null = null;
-  try {
-    const { error } = await resend.emails.send({
-      from: senderEmail,
+  const adminEmails = (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((email) => email.trim())
+    .filter(Boolean);
+  const adminAlertText = [
+    "A new quote request was submitted.",
+    "",
+    `Lead ID: ${leadId}`,
+    `Patient email: ${parsed.data.email}`,
+    `Home country: ${parsed.data.homeCountry}`,
+    `Patient age: ${parsed.data.patientAge}`,
+    `Preferred timeline: ${parsed.data.preferredTimeline}`,
+    `WhatsApp: ${parsed.data.whatsapp}`,
+    `Time zone: ${parsed.data.timezone}`,
+  ].join("\n");
+  const [patientEmailError, adminEmailErrors] = await Promise.all([
+    sendBrevoEmail({
+      apiKey: brevoApiKey,
+      senderEmail,
       to: parsed.data.email,
       subject: "We received your MedWay request",
       text: [
@@ -223,19 +275,36 @@ export async function POST(request: Request) {
         "",
         "Please do not reply with medical reports or other sensitive health information.",
       ].join("\n"),
-    });
-    emailError = error?.message ?? null;
-  } catch (error) {
-    emailError =
-      error instanceof Error ? error.message : "Unexpected email provider error.";
-  }
+    }),
+    adminEmails.length
+      ? Promise.all(
+          adminEmails.map((email) =>
+            sendBrevoEmail({
+              apiKey: brevoApiKey,
+              senderEmail,
+              to: email,
+              subject: "New MedWay quote request",
+              text: adminAlertText,
+            }),
+          ),
+        )
+      : Promise.resolve(["ADMIN_EMAILS is not configured."]),
+  ]);
+  const failedAdminAlerts = adminEmailErrors.filter(
+    (error): error is string => error !== null,
+  );
 
-  if (emailError) {
-    console.error("Quote confirmation email delivery failed:", emailError);
+  if (patientEmailError || failedAdminAlerts.length > 0) {
+    if (patientEmailError) {
+      console.error("Quote confirmation email delivery failed:", patientEmailError);
+    }
+    for (const error of failedAdminAlerts) {
+      console.error("New lead alert email delivery failed:", error);
+    }
     return NextResponse.json(
       {
         message:
-          "Your request was saved, but we could not send the email confirmation. A coordinator will follow up using your contact details.",
+          "Your request was saved, but one or more email notifications could not be sent. A coordinator will follow up using your contact details.",
       },
       { status: 201 },
     );
