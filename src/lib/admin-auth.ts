@@ -1,11 +1,16 @@
 import "server-only";
 
+import { AuthSessionMissingError } from "@supabase/supabase-js";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function getAdminSession() {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.getUser();
   if (error) {
+    if (error instanceof AuthSessionMissingError) {
+      return null;
+    }
+
     throw new Error("Could not verify the administrator session.");
   }
 
