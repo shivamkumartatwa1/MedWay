@@ -105,7 +105,7 @@ Frictionless 4-step progressive form:
 | Frontend | Next.js (React) + Tailwind CSS | Server-side rendering for SEO, fast global performance, clean responsive UI |
 | Backend and database | Supabase (PostgreSQL) or FastAPI + PostgreSQL | Structured lead storage, admin authentication, clean API endpoints |
 | File storage and security | Supabase Storage or AWS S3 (private buckets) | Mandatory HTTPS/SSL, encrypted storage for medical reports, signed URLs only |
-| Integrations | Cal.com / Calendly, Brevo / SendGrid, WhatsApp | Automated lead confirmation emails, instant WhatsApp routing, timezone sync |
+| Integrations | Cal.com / Calendly, Resend / SendGrid, WhatsApp | Automated lead confirmation emails, instant WhatsApp routing, timezone sync |
 | Hosting and CDN | Vercel or Cloudflare Pages | Global edge caching for instant page loads in the US and EU |
 
 ## 5. Roadmap
