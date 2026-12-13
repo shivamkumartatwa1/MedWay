@@ -8,7 +8,17 @@ const credentialsSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  const parsed = credentialsSchema.safeParse(await request.json());
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Enter a valid email and password." },
+      { status: 400 },
+    );
+  }
+
+  const parsed = credentialsSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Enter a valid email and password." },
@@ -16,12 +26,38 @@ export async function POST(request: Request) {
     );
   }
 
-  const supabase = await createSupabaseServerClient();
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: parsed.data.email,
-    password: parsed.data.password,
-  });
+  let supabase;
+  try {
+    supabase = await createSupabaseServerClient();
+  } catch (error) {
+    console.error(
+      "Supabase admin authentication is not configured:",
+      error instanceof Error ? error.message : "Unknown configuration error",
+    );
+    return NextResponse.json(
+      { error: "Sign-in is temporarily unavailable." },
+      { status: 503 },
+    );
+  }
 
+  let authResult;
+  try {
+    authResult = await supabase.auth.signInWithPassword({
+      email: parsed.data.email,
+      password: parsed.data.password,
+    });
+  } catch (signInError) {
+    console.error(
+      "Supabase admin sign-in request failed:",
+      signInError instanceof Error ? signInError.message : "Unknown error",
+    );
+    return NextResponse.json(
+      { error: "Sign-in is temporarily unavailable." },
+      { status: 503 },
+    );
+  }
+
+  const { data, error } = authResult;
   if (error || !data.user) {
     return NextResponse.json(
       { error: "Email or password is incorrect." },

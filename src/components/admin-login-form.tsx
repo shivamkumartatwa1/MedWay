@@ -38,7 +38,8 @@ export function AdminLoginForm() {
         return;
       }
 
-      router.push("/admin");
+      router.refresh();
+      router.replace("/admin");
     } catch {
       setMessage("Sign-in could not reach the server. Please try again.");
     } finally {

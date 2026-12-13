@@ -112,7 +112,8 @@ export function AdminLeadTable({ leads }: { leads: AdminLead[] }) {
         setLogoutMessage("Could not sign out. Please try again.");
         return;
       }
-      router.push("/admin/login");
+      router.refresh();
+      router.replace("/admin/login");
     } catch {
       setLogoutMessage("Sign-out could not reach the server.");
     }
