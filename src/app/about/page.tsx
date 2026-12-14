@@ -31,9 +31,8 @@ export default function AboutPage() {
               Transparent fee philosophy
             </h2>
             <p className="mt-3 leading-7 text-slate-600">
-              The coordination fee is separate from medical-provider charges
-              and travel expenses. It will be confirmed before you decide
-              whether to proceed.
+              The coordination fee is a {sampleCoordinationFee}, separate from
+              medical-provider charges and travel expenses.
             </p>
             <p className="mt-2 text-sm font-medium text-amber-800">
               Coordination fee: {sampleCoordinationFee}

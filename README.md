@@ -205,8 +205,8 @@ the browser. Changing the salt resets existing IP rate-limit buckets.
 - [ ] Create accounts, apply the database migration and configure environment
       secrets in local and Vercel environments
 - [ ] Add owner-verified hospitals, specialists, accreditation evidence,
-      testimonials, current prices and the actual flat coordination fee; remove
-      SAMPLE markers only after verification and legal approval
+      testimonials and current prices; remove SAMPLE markers only after
+      verification and legal approval
 - [ ] Set up Brevo sender-domain verification, Cal.com event and WhatsApp
       Business number
 - [ ] Review privacy notice, terms, disclaimers, consent language and

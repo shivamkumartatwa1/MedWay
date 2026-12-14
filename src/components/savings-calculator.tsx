@@ -3,7 +3,10 @@
 import { useMemo, useState } from "react";
 import { useCurrency } from "@/components/currency-provider";
 import { CurrencyAmount } from "@/components/currency-amount";
-import { sampleProcedures } from "@/data/sample-content";
+import {
+  sampleCoordinationFee,
+  sampleProcedures,
+} from "@/data/sample-content";
 import { convertCurrency } from "@/lib/currency";
 
 type HomeCountry = "US" | "UK";
@@ -76,7 +79,7 @@ export function SavingsCalculator() {
         </h2>
         <p className="mt-3 leading-7 text-slate-600">
           Estimates are illustrative, not quotes. India total includes SAMPLE
-          surgery and travel/stay only; the final coordination fee is not
+          surgery and travel/stay only; the {sampleCoordinationFee} is not
           included.
         </p>
       </div>
@@ -146,7 +149,7 @@ export function SavingsCalculator() {
 
       <div className="mt-7 rounded-2xl bg-teal/10 p-5">
         <p className="text-sm font-medium text-slate-700">
-          SAMPLE potential difference, before any coordination fee
+          SAMPLE potential difference, before the {sampleCoordinationFee}
         </p>
         <p className="mt-1 text-3xl font-semibold text-navy">
           <CurrencyAmount amount={savings} fromCurrency={currency} />

@@ -99,7 +99,7 @@ export const sampleHospitalProfiles = [
   },
 ] as const;
 
-export const sampleCoordinationFee = "Fee to be confirmed";
+export const sampleCoordinationFee = "USD 450 flat fee";
 
 export const conciergeServices = [
   "Multi-hospital quote coordination",

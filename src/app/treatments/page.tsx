@@ -3,7 +3,10 @@ import { CurrencyAmount } from "@/components/currency-amount";
 import { PageIntro } from "@/components/page-intro";
 import { SampleNotice } from "@/components/sample-notice";
 import { MedicalWebPageSchema } from "@/components/medical-webpage-schema";
-import { sampleProcedures } from "@/data/sample-content";
+import {
+  sampleCoordinationFee,
+  sampleProcedures,
+} from "@/data/sample-content";
 
 export const metadata = {
   title: "Treatments and SAMPLE cost comparisons",
@@ -90,6 +93,11 @@ export default function TreatmentsPage() {
             </li>
           ))}
         </ul>
+        <p className="mt-8 rounded-xl border border-teal-100 bg-teal-50 p-5 leading-7 text-slate-700">
+          Coordination fee: {sampleCoordinationFee}, charged separately from
+          these
+          estimates.
+        </p>
         <p className="mt-8 rounded-xl border border-teal-100 bg-teal-50 p-5 leading-7 text-slate-700">
           Travel and recovery estimates are planning examples only. Ask for
           current written quotes from providers and travel suppliers before

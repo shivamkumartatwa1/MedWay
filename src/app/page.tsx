@@ -170,14 +170,12 @@ export default function Home() {
               Transparent coordination
             </p>
             <h2 className="mt-3 text-3xl font-semibold">
-              Coordination fee: Fee to be confirmed.
+              Coordination fee: {sampleCoordinationFee}.
             </h2>
             <p className="mt-3 max-w-2xl text-slate-300">
-              We explain any coordination fee separately from provider and
-              travel costs. The final owner-approved fee schedule is not
-              available yet.
+              The {sampleCoordinationFee} is charged separately from provider
+              and travel costs.
             </p>
-            <p className="mt-2 text-sm text-teal-200">{sampleCoordinationFee}</p>
           </div>
           <Link
             href="/about#fees"
