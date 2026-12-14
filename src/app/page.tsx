@@ -91,14 +91,16 @@ export default function Home() {
             </h2>
             <div className="mt-6 grid grid-cols-2 gap-3">
               <div className="rounded-2xl bg-slate-50 p-4">
-                <p className="text-sm text-slate-600">US estimate</p>
+                <p className="text-sm text-slate-600">SAMPLE US estimate</p>
                 <CurrencyAmount
                   amount={featuredProcedure.sampleCosts.US.home}
                   className="mt-2 block text-xl font-semibold text-navy"
                 />
               </div>
               <div className="rounded-2xl bg-teal/10 p-4">
-                <p className="text-sm text-slate-600">India + travel/stay</p>
+                <p className="text-sm text-slate-600">
+                  SAMPLE India + travel/stay
+                </p>
                 <CurrencyAmount
                   amount={
                     featuredProcedure.sampleCosts.US.indiaSurgery +
@@ -168,7 +170,7 @@ export default function Home() {
               Transparent coordination
             </p>
             <h2 className="mt-3 text-3xl font-semibold">
-              Know the coordination fee before you proceed.
+              Coordination fee: Fee to be confirmed.
             </h2>
             <p className="mt-3 max-w-2xl text-slate-300">
               We explain any coordination fee separately from provider and
@@ -191,9 +193,9 @@ export default function Home() {
           Hospital and specialist information
         </h2>
         <p className="mt-3 max-w-3xl leading-7 text-slate-600">
-          Profiles and JCI/NABH accreditation details will be published only
-          after verification. No patient testimonials are presented until
-          supplied and authorized.
+          Sample profiles are placeholders; provider details will be
+          published only after verification. No patient testimonials are
+          presented until supplied and authorized.
         </p>
         <Link
           href="/hospitals"

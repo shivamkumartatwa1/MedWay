@@ -39,13 +39,13 @@ export function SavingsCalculator() {
   const bars = useMemo(
     () => [
       {
-        label: `${homeCountry === "US" ? "US" : "UK"} home estimate`,
+        label: `SAMPLE ${homeCountry === "US" ? "US" : "UK"} home estimate`,
         amount: homeInDisplayCurrency,
         width: `${(homeInDisplayCurrency / largestEstimate) * 100}%`,
         color: "bg-navy",
       },
       {
-        label: "India surgery + travel/stay",
+        label: "SAMPLE India surgery + travel/stay",
         amount: indiaInDisplayCurrency,
         width: `${(indiaInDisplayCurrency / largestEstimate) * 100}%`,
         color: "bg-teal",
@@ -152,10 +152,11 @@ export function SavingsCalculator() {
           <CurrencyAmount amount={savings} fromCurrency={currency} />
         </p>
         <p id="calculator-note" className="mt-2 text-xs leading-5 text-slate-600">
-          SAMPLE conversion rates: 1 USD = 0.79 GBP, 0.92 EUR, 83 INR. Rates,
-          prices, clinical needs and travel costs vary. Confirm current written
-          estimates with providers. Clinical decisions remain with qualified
-          doctors.
+          SAMPLE conversion rates: 1 USD = 0.79 GBP, 0.92 EUR, 83 INR. Rates are
+          indicative. Final hospital billing is in INR at the RBI/FBIL or bank
+          rate on the billing date. Prices, clinical needs and travel costs
+          vary. Confirm current written estimates with providers. Clinical
+          decisions remain with qualified doctors.
         </p>
       </div>
     </section>

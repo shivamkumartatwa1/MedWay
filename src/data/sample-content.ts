@@ -1,9 +1,18 @@
+// Pending verification before launch:
+// - Exchange-rate values, FBIL reference source, verification date, and source link.
+// - All SAMPLE treatment and travel/stay prices with current provider quotes.
+// - Hospital profile identities, locations, specialties, and qualifications.
+// - Hospital-stay and recovery estimates with qualified doctors.
+// - The coordination fee and owner-approved fee schedule.
+// - Owner-approved legal, privacy, consent, and data-retention terms.
+
 export const SAMPLE_NOTICE =
   "SAMPLE — illustrative planning data only; replace with owner-verified information before launch.";
 
 export const currencies = ["USD", "GBP", "EUR", "INR"] as const;
 export type Currency = (typeof currencies)[number];
 
+// Replace with FBIL reference rates after verification. Add the date and source link.
 export const sampleExchangeRates: Record<Currency, number> = {
   USD: 1,
   GBP: 0.79,
@@ -75,26 +84,22 @@ export const sampleHospitalProfiles = [
     label: "Sample partner profile 01",
     city: "SAMPLE city — to be confirmed",
     specialty: "Orthopedics",
-    accreditation: "Not verified",
   },
   {
     id: "sample-profile-two",
     label: "Sample partner profile 02",
     city: "SAMPLE city — to be confirmed",
     specialty: "Cardiac",
-    accreditation: "Not verified",
   },
   {
     id: "sample-profile-three",
     label: "Sample partner profile 03",
     city: "SAMPLE city — to be confirmed",
     specialty: "Dental",
-    accreditation: "Not verified",
   },
 ] as const;
 
-export const sampleCoordinationFee =
-  "SAMPLE — owner-supplied fee schedule required before launch";
+export const sampleCoordinationFee = "Fee to be confirmed";
 
 export const conciergeServices = [
   "Multi-hospital quote coordination",

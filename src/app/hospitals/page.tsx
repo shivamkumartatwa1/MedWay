@@ -5,7 +5,7 @@ import { SampleNotice } from "@/components/sample-notice";
 export const metadata = {
   title: "Hospitals and specialists",
   description:
-    "Explore SAMPLE provider profile placeholders. Hospital and JCI/NABH claims are published only after verification.",
+    "Explore SAMPLE provider profile placeholders. Provider details are published only after verification.",
   alternates: { canonical: "/hospitals" },
 };
 
@@ -25,9 +25,8 @@ export default function HospitalsPage() {
           <HospitalDirectory />
         </div>
         <p className="mt-8 text-sm leading-6 text-slate-600">
-          JCI and NABH accreditation indicators will be added only after checking
-          current primary-source documentation. Every profile above is a
-          non-real SAMPLE placeholder; no hospital or specialist is endorsed.
+          Every profile above is a SAMPLE placeholder; no hospital or
+          specialist is endorsed.
         </p>
       </div>
     </main>

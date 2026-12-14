@@ -6,18 +6,15 @@ import { sampleHospitalProfiles } from "@/data/sample-content";
 export function HospitalDirectory() {
   const [city, setCity] = useState("Any city");
   const [specialty, setSpecialty] = useState("All specialties");
-  const [accreditation, setAccreditation] = useState("Any status");
   const profiles = useMemo(
     () =>
       sampleHospitalProfiles.filter(
         (profile) =>
           (city === "Any city" || profile.city === city) &&
           (specialty === "All specialties" ||
-            profile.specialty === specialty) &&
-          (accreditation === "Any status" ||
-            profile.accreditation === accreditation),
+            profile.specialty === specialty),
       ),
-    [city, specialty, accreditation],
+    [city, specialty],
   );
 
   return (
@@ -53,17 +50,6 @@ export function HospitalDirectory() {
             <option>Oncology</option>
           </select>
         </label>
-        <label className="grid gap-2 text-sm font-medium text-navy">
-          Accreditation status
-          <select
-            value={accreditation}
-            onChange={(event) => setAccreditation(event.target.value)}
-            className="min-h-12 rounded-lg border border-slate-300 bg-white px-3"
-          >
-            <option>Any status</option>
-            <option>Not verified</option>
-          </select>
-        </label>
       </div>
       <ul className="mt-6 grid gap-4 md:grid-cols-3">
         {profiles.map((profile) => (
@@ -86,12 +72,6 @@ export function HospitalDirectory() {
                 <dt className="text-slate-500">Specialty</dt>
                 <dd className="font-medium text-slate-800">
                   {profile.specialty}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-slate-500">JCI / NABH status</dt>
-                <dd className="font-medium text-slate-800">
-                  {profile.accreditation} — no accreditation claim made
                 </dd>
               </div>
             </dl>

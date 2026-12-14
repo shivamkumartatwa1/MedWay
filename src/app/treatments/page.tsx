@@ -40,13 +40,13 @@ export default function TreatmentsPage() {
               <dl className="mt-5 space-y-4 text-sm">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <dt className="text-slate-500">US home estimate</dt>
+                    <dt className="text-slate-500">SAMPLE US home estimate</dt>
                     <dd className="mt-1 font-semibold text-navy">
                       <CurrencyAmount amount={procedure.sampleCosts.US.home} />
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-slate-500">UK home estimate</dt>
+                    <dt className="text-slate-500">SAMPLE UK home estimate</dt>
                     <dd className="mt-1 font-semibold text-navy">
                       <CurrencyAmount
                         amount={procedure.sampleCosts.UK.home}
@@ -57,7 +57,7 @@ export default function TreatmentsPage() {
                 </div>
                 <div>
                   <dt className="text-slate-500">
-                    India surgery + travel/stay
+                    SAMPLE India surgery + travel/stay
                   </dt>
                   <dd className="mt-1 font-semibold text-navy">
                     <CurrencyAmount
@@ -71,13 +71,15 @@ export default function TreatmentsPage() {
                 <div>
                   <dt className="text-slate-500">Hospital stay</dt>
                   <dd className="mt-1 text-slate-700">
-                    {procedure.hospitalStay}
+                    {procedure.hospitalStay} — Indicative, subject to doctor&apos;s
+                    assessment
                   </dd>
                 </div>
                 <div>
                   <dt className="text-slate-500">Recovery duration</dt>
                   <dd className="mt-1 text-slate-700">
-                    {procedure.recoveryDuration}
+                    {procedure.recoveryDuration} — Indicative, subject to
+                    doctor&apos;s assessment
                   </dd>
                 </div>
               </dl>

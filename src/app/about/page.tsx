@@ -31,12 +31,12 @@ export default function AboutPage() {
               Transparent fee philosophy
             </h2>
             <p className="mt-3 leading-7 text-slate-600">
-              Any flat coordination fee will be explained separately from
-              medical-provider charges and travel expenses, before you decide
+              The coordination fee is separate from medical-provider charges
+              and travel expenses. It will be confirmed before you decide
               whether to proceed.
             </p>
             <p className="mt-2 text-sm font-medium text-amber-800">
-              {sampleCoordinationFee}
+              Coordination fee: {sampleCoordinationFee}
             </p>
           </section>
           <section id="privacy" className="scroll-mt-8 rounded-2xl border border-slate-200 bg-white p-6">
