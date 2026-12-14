@@ -84,6 +84,7 @@ async function sendBrevoEmail({
       },
       body: JSON.stringify({
         sender: { name: "MedWay", email: senderEmail },
+        replyTo: { email: "medwayofficial.mail@gmail.com" },
         to: [{ email: to }],
         subject,
         textContent: text,
