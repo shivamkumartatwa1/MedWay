@@ -1,10 +1,26 @@
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { sampleProcedures } from "@/data/sample-content";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 const reportBucket = "medical-reports";
+const quoteRateLimit = { maxRequests: 10, windowSeconds: 24 * 60 * 60 } as const;
 const maximumReportSize = 4 * 1024 * 1024;
+function describeRateLimitWindow(windowSeconds: number) {
+  if (windowSeconds % (60 * 60) === 0) {
+    const hours = windowSeconds / (60 * 60);
+    return `${hours} hour${hours === 1 ? "" : "s"}`;
+  }
+
+  if (windowSeconds % 60 === 0) {
+    const minutes = windowSeconds / 60;
+    return `${minutes} minute${minutes === 1 ? "" : "s"}`;
+  }
+
+  return `${windowSeconds} seconds`;
+}
+
 const allowedReportTypes = new Map([
   ["application/pdf", { extension: "pdf", signature: "%PDF-" }],
   ["image/jpeg", { extension: "jpg", signature: "jpeg" }],
@@ -140,6 +156,54 @@ export async function POST(request: Request) {
     );
   }
 
+  const clientIp =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip")?.trim();
+  if (!clientIp) {
+    return NextResponse.json(
+      { error: "Your connection could not be verified. Please try again." },
+      { status: 400 },
+    );
+  }
+
+  const rateLimitSalt = process.env.RATE_LIMIT_SALT;
+  if (!rateLimitSalt) {
+    console.error("Quote rate limit is not configured.");
+    return NextResponse.json(
+      { error: "Quote submission is temporarily unavailable. Please try again later." },
+      { status: 503 },
+    );
+  }
+
+  const supabase = createSupabaseAdminClient();
+  const ipHash = createHash("sha256")
+    .update(`${rateLimitSalt}:${clientIp}`)
+    .digest("hex");
+  const { data: withinRateLimit, error: rateLimitError } = await supabase.rpc(
+    "consume_quote_rate_limit",
+    {
+      p_ip_hash: ipHash,
+      p_limit: quoteRateLimit.maxRequests,
+      p_window_seconds: quoteRateLimit.windowSeconds,
+    },
+  );
+  if (rateLimitError) {
+    console.error("Quote rate limit check failed.");
+    return NextResponse.json(
+      { error: "Quote submission is temporarily unavailable. Please try again later." },
+      { status: 503 },
+    );
+  }
+  if (!withinRateLimit) {
+    return NextResponse.json(
+      {
+        error:
+          `You have reached the limit of ${quoteRateLimit.maxRequests} quote submissions from this IP within ${describeRateLimitWindow(quoteRateLimit.windowSeconds)}. Please try again later.`,
+      },
+      { status: 429 },
+    );
+  }
+
   const formData = await request.formData();
   if (String(formData.get("website") ?? "").trim()) {
     return NextResponse.json(
@@ -175,7 +239,6 @@ export async function POST(request: Request) {
     }
   }
 
-  const supabase = createSupabaseAdminClient();
   const leadId = crypto.randomUUID();
   let reportPath: string | null = null;
 

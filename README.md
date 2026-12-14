@@ -57,6 +57,8 @@ Git. Never commit keys or paste them into source files.
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon/publishable key; safe for browser use with RLS |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server-only Supabase service-role secret; never expose to a browser |
+| `CRON_SECRET` | Bearer token protecting the scheduled report-retention endpoint |
+| `RATE_LIMIT_SALT` | Server-only secret used to hash IP addresses for quote rate limiting |
 | `ADMIN_EMAILS` | Comma-separated allowlist of administrator email addresses |
 | `BREVO_API_KEY` | Server-only Brevo API key for transactional email |
 | `BREVO_SENDER_EMAIL` | Verified sender address for transactional email; sender name is MedWay |
@@ -81,11 +83,15 @@ quote request is still saved and the confirmation screen says so explicitly.
    It creates the `leads` table, enables RLS, restricts reads and updates to
    admin-role users, and creates the private `medical-reports` bucket with a
    4 MB limit and PDF/JPG/PNG MIME allowlist.
-4. In **Authentication → Providers**, enable email/password sign-in. Disable
+4. In the Supabase **SQL Editor**, also run
+   [`supabase/migrations/20261214000000_create_quote_rate_limits.sql`](./supabase/migrations/20261214000000_create_quote_rate_limits.sql).
+   It creates the private rate-limit table and its atomic service-role-only
+   counter function. The application stores only a salted SHA-256 IP hash.
+5. In **Authentication → Providers**, enable email/password sign-in. Disable
    public sign-ups; administrators should be created/invited by the owner.
    Verify each admin email and use a strong unique password. Require MFA for
    admin accounts in the project settings where available.
-5. Assign the `admin` value in the user's **app metadata** using the Supabase
+6. Assign the `admin` value in the user's **app metadata** using the Supabase
    SQL Editor (replace the address with the verified admin email):
 
    ```sql
@@ -98,11 +104,11 @@ quote request is still saved and the confirmation screen says so explicitly.
    Add the same address to `ADMIN_EMAILS`. Admin access requires both the
    server allowlist and the server-controlled `app_metadata.role = 'admin'`.
    Do not put this role in user-editable metadata.
-6. Configure the Supabase Auth site URL and redirect URLs for localhost and the
+7. Configure the Supabase Auth site URL and redirect URLs for localhost and the
    production domain. Keep public lead creation behind the server endpoint;
    the database has no anon insert/read policy. The server validates fields,
    consent, file type and file signatures before using its service role.
-7. Test a lead and report upload in a non-production project first. Confirm
+8. Test a lead and report upload in a non-production project first. Confirm
    anon users cannot read leads or storage objects and that a non-admin cannot
    sign into the dashboard.
 
@@ -113,10 +119,13 @@ and those links expire after 60 seconds. The browser never receives a
 service-role key. The upload accepts PDF, JPEG and PNG files up to 4 MB. A
 report is optional; the consent checkbox is required for every quote request.
 
-**Before launch:** the report retention/deletion period has not been supplied.
-Set an owner-approved retention policy and implement a scheduled deletion
-process before collecting real medical reports. Also configure abuse
-prevention/rate limiting and monitor failed submissions in the hosting layer.
+Reports whose lead `updated_at` is more than 90 days old are removed daily at
+03:00 UTC by the protected Vercel Cron endpoint. The job deletes objects from
+the private bucket before clearing `report_path`; it never deletes lead rows
+and logs counts only. Quote submissions are limited to 10 per IP per rolling
+24-hour window. Set distinct, randomly generated `CRON_SECRET` and
+`RATE_LIMIT_SALT` values in local/deployment secrets; never expose either to
+the browser. Changing the salt resets existing IP rate-limit buckets.
 
 ## Third-party account setup
 
@@ -159,11 +168,13 @@ prevention/rate limiting and monitor failed submissions in the hosting layer.
 2. Add the environment variables from `.env.example` in Vercel **Project
    Settings → Environment Variables**. Use production secrets for production,
    and separate test credentials for Preview. Keep `SUPABASE_SERVICE_ROLE_KEY`
-   server-only.
+   server-only. Configure `CRON_SECRET` and `RATE_LIMIT_SALT` as strong,
+   distinct server-side secrets.
 3. Set `NEXT_PUBLIC_SITE_URL` to the final HTTPS domain. Add the production
    origin and preview origins to Supabase Auth redirect settings.
 4. Apply the migration to the production Supabase project and verify its RLS,
-   private bucket and storage policies before accepting leads.
+   private bucket, storage policies and rate-limit function before accepting
+   leads.
 5. Deploy, then smoke-test all six public pages, the currency selector,
    calculator, quote submission, private report access, admin status updates,
    Cal.com booking, WhatsApp and email. Test admin denial and non-admin denial.
@@ -180,6 +191,7 @@ prevention/rate limiting and monitor failed submissions in the hosting layer.
 - [x] SAMPLE calculator, clearly excluding the unapproved coordination fee
 - [x] Four-step quote request with required consent and optional report upload
 - [x] Supabase schema, RLS policies and private storage bucket migration
+- [x] Daily 90-day medical report retention job and per-IP quote rate limit
 - [x] Admin authentication, allowlist, status dashboard and 60-second report
       links
 - [x] Brevo transactional emails, Cal.com embed and WhatsApp click-to-chat integration
@@ -195,13 +207,12 @@ prevention/rate limiting and monitor failed submissions in the hosting layer.
 - [ ] Add owner-verified hospitals, specialists, accreditation evidence,
       testimonials, current prices and the actual flat coordination fee; remove
       SAMPLE markers only after verification and legal approval
-- [ ] Set the medical-report retention/deletion period and implement deletion
 - [ ] Set up Brevo sender-domain verification, Cal.com event and WhatsApp
       Business number
 - [ ] Review privacy notice, terms, disclaimers, consent language and
       jurisdictional requirements with qualified counsel
-- [ ] Configure production domain, production Supabase Auth URLs, rate limiting
-      and monitoring; run end-to-end checks with test accounts
+- [ ] Configure production domain, production Supabase Auth URLs and monitoring;
+      run end-to-end checks with test accounts
 - [ ] Deploy to Vercel and verify the live site and all integrations
 
 Phase 2 items (patient portal, payments and multilingual support) are
