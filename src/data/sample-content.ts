@@ -12,12 +12,12 @@ export const SAMPLE_NOTICE =
 export const currencies = ["USD", "GBP", "EUR", "INR"] as const;
 export type Currency = (typeof currencies)[number];
 
-// Replace with FBIL reference rates after verification. Add the date and source link.
+// FBIL reference rates, 07 Dec 2026 (1 PM), USD base.
 export const sampleExchangeRates: Record<Currency, number> = {
   USD: 1,
-  GBP: 0.79,
-  EUR: 0.92,
-  INR: 83,
+  GBP: 0.7698,
+  EUR: 0.9235,
+  INR: 92.6882,
 };
 
 export const sampleProcedures = [

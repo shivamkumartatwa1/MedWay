@@ -155,11 +155,7 @@ export function SavingsCalculator() {
           <CurrencyAmount amount={savings} fromCurrency={currency} />
         </p>
         <p id="calculator-note" className="mt-2 text-xs leading-5 text-slate-600">
-          SAMPLE conversion rates: 1 USD = 0.79 GBP, 0.92 EUR, 83 INR. Rates are
-          indicative. Final hospital billing is in INR at the RBI/FBIL or bank
-          rate on the billing date. Prices, clinical needs and travel costs
-          vary. Confirm current written estimates with providers. Clinical
-          decisions remain with qualified doctors.
+          FBIL reference rate, 07 Dec 2026; refresh before launch
         </p>
       </div>
     </section>
